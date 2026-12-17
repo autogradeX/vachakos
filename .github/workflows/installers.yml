@@ -1,0 +1,104 @@
+# Test installers, on demand: Actions > Installers > Run workflow. Builds the
+# Windows MSI, the Linux AppImage and the macOS DMG from the chosen branch and
+# keeps them as run artifacts for 14 days. Nothing is signed, released or
+# published; the Release workflow does that on a v* tag.
+name: Installers
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installers-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUST_TOOLCHAIN: "1.98.1"
+  # Standalone CPython for the Windows brain (python-build-standalone,
+  # install_only), checked against this SHA-256 by build-msi.ps1.
+  WINDOWS_PY_URL: "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.12.16%2B20261124-x86_64-pc-windows-msvc-install_only.tar.gz"
+  WINDOWS_PY_SHA256: "8152ff5b6c6c044ddbbaa3531dda59cb9ce5bd6cb670d4c9ac2e3ab91afa8778"
+
+jobs:
+  msi:
+    name: windows-msi
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust toolchain (pinned)
+        shell: bash
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --no-self-update
+          rustup default "$RUST_TOOLCHAIN"
+      - name: Build the MSI
+        shell: pwsh
+        run: |
+          clients/windows/packaging/build-msi.ps1 -PythonUrl "$env:WINDOWS_PY_URL" -PythonSha256 "$env:WINDOWS_PY_SHA256"
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Copy-Item clients/windows/packaging/out/VachakOS-*-x64.msi out/VachakOS-windows-x64.msi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: VachakOS-windows-msi
+          path: out/VachakOS-windows-x64.msi
+          if-no-files-found: error
+          retention-days: 14
+
+  appimage:
+    name: linux-appimage
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: System packages (PipeWire headers, clang)
+        run: |
+          { grep -rls 'packages\.microsoft\.com' /etc/apt/sources.list.d || true; } | xargs -r sudo rm -f
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpipewire-0.3-dev clang file
+      - name: Rust toolchain (pinned)
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --no-self-update
+          rustup default "$RUST_TOOLCHAIN"
+      - name: Build the AppImage
+        run: |
+          clients/linux/packaging/build-appimage.sh
+          mkdir -p out
+          cp .scratch/appimage/VachakOS-x86_64.AppImage out/VachakOS-linux-x86_64.AppImage
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: VachakOS-linux-appimage
+          path: out/VachakOS-linux-x86_64.AppImage
+          if-no-files-found: error
+          retention-days: 14
+
+  dmg:
+    name: macos-dmg
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build VachakOS.dmg (ad-hoc signed)
+        run: scripts/build_dmg.sh
+      - name: Mount it and prove the app runs its bundled brain
+        run: scripts/check_dmg.sh
+      - name: Name it
+        run: |
+          mkdir -p out
+          cp dist/VachakOS.dmg out/VachakOS-macOS.dmg
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: VachakOS-macos-dmg
+          path: out/VachakOS-macOS.dmg
+          if-no-files-found: error
+          retention-days: 14
