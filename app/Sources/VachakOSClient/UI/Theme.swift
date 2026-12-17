@@ -13,10 +13,10 @@ public enum Theme {
     }
 
     public enum Palette {
-        public static let canopy = dynamic(0xFF6233, 0xFF7246)
-        public static let canopyHi = dynamic(0xFF8F61, 0xFF9C73)
-        public static let canopyDeep = dynamic(0xE34A1C, 0xF0582B)
-        public static let canopySoft = dynamic(0xFF6233, 0xFF7246, la: 0.12, da: 0.16)
+        public static let canopy = dynamic(0x2563EB, 0x4B83F5)
+        public static let canopyHi = dynamic(0x60A5FA, 0x7AB4FF)
+        public static let canopyDeep = dynamic(0x1D4ED8, 0x2563EB)
+        public static let canopySoft = dynamic(0x2563EB, 0x4B83F5, la: 0.12, da: 0.16)
         public static let sky = dynamic(0x5E9BFF, 0x7EAFFF)
         public static let hold = dynamic(0xF2A600, 0xFFBB2E)
         public static let holdDeep = dynamic(0xD48A00, 0xE8A010)
@@ -44,9 +44,9 @@ public enum Theme {
         public static func body(for s: BuddyState) -> LinearGradient {
             LinearGradient(colors: colors(for: s), startPoint: .topLeading, endPoint: .bottomTrailing)
         }
-        /// Altitude: high (cool) to horizon (warm), for onboarding art.
+        /// Altitude: high (deep) to horizon (pale), for onboarding art.
         public static let altitude = LinearGradient(
-            colors: [Color(nsColor: NSColor(hex: 0x8DB3EC)), Color(nsColor: NSColor(hex: 0xC9D3EA)), Color(nsColor: NSColor(hex: 0xF6C9A8)), Color(nsColor: NSColor(hex: 0xF4A27C))],
+            colors: [Color(nsColor: NSColor(hex: 0x8FB4F5)), Color(nsColor: NSColor(hex: 0xBFD3F8)), Color(nsColor: NSColor(hex: 0xDCE7FB)), Color(nsColor: NSColor(hex: 0xEEF3FD))],
             startPoint: .top, endPoint: .bottom)
     }
 

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The Drop: a circle (r 9, centre 16,16 in a 28 pt box) with a tangent point
-/// at (3, 3), which is the hotspot.
+/// The companion pointer: an arrowhead in a 28 pt box whose tip at (3, 3) is
+/// the hotspot.
 public struct DropShape: Shape {
     public init() {}
     public func path(in rect: CGRect) -> Path {
@@ -9,11 +9,9 @@ public struct DropShape: Shape {
         func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * k, y: rect.minY + y * k) }
         var path = Path()
         path.move(to: p(3, 3))
-        path.addLine(to: p(18.43, 7.34))
-        let c = p(16, 16)
-        let a0 = atan2(7.34 - 16, 18.43 - 16)
-        let a1 = atan2(18.43 - 16, 7.34 - 16)
-        path.addArc(center: c, radius: 9 * k, startAngle: .radians(a0), endAngle: .radians(a1), clockwise: false)
+        path.addLine(to: p(26, 11))
+        path.addLine(to: p(18, 18))
+        path.addLine(to: p(11, 26))
         path.closeSubpath()
         return path
     }
@@ -39,7 +37,7 @@ struct BuddyGlyph: View {
             }
         }
         .foregroundStyle(.white)
-        .position(x: 16, y: 16)
+        .position(x: 14.5, y: 14.5)
         .transition(.scale.combined(with: .opacity))
     }
 }

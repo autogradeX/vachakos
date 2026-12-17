@@ -5,7 +5,7 @@ import SwiftUI
 typealias P = Theme.Palette
 typealias T = Theme.Typography
 
-/// The Drop as a brand mark.
+/// The companion pointer as a brand mark.
 struct DropMark: View {
     var size: CGFloat = 16
     var body: some View {
