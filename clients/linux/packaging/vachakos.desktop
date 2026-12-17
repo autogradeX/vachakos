@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=VachakOS
+Comment=Open-source computer-use agent: full screen by default, Private mode for one app
+Exec=vachakos
+Icon=vachakos
+Terminal=true
+Categories=Utility;

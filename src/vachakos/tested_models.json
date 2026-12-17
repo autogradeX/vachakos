@@ -1,0 +1,8 @@
+{
+  "about": "Models that passed the VachakOS benchmark (item 395). vachakos models marks them 'tested with VachakOS'. Add an id only after it passes the benchmark.",
+  "updated": "2026-12-15",
+  "models": {
+    "openrouter": [],
+    "vercel": []
+  }
+}
