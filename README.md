@@ -500,10 +500,6 @@ Pull requests are welcome. Tests run offline with no network and no real input. 
 make test                     # Python tests, then Swift tests (CI runs the same on macOS)
 ```
 
-## Credit
-
-VachakOS is based on [Freefall](https://github.com/walidboulanouar/freefall) (MIT), renamed, with a Windows tray app added. The original copyright notice is kept in [LICENSE](LICENSE).
-
 ## License
 
 MIT. See [LICENSE](LICENSE).
