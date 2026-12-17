@@ -288,7 +288,10 @@ impl<P: Platform> Worker<P> {
                             (self.emit)(Update::Status(status::THINKING.into()));
                         }
                     }
-                    Request::Stop => c.stop_all()?,
+                    Request::Stop => {
+                        c.stop_all()?;
+                        break; // say "Stopped" before anything queued behind it
+                    }
                     Request::Apply(plan) => {
                         // The open session keeps the mode it was created
                         // with; close it so the next request gets the new one.

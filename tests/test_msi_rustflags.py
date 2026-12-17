@@ -21,6 +21,7 @@ def test_msi_restores_rustflags(tmp_path, original, outcome):
     client = tmp_path / "clients/target/release/vachakos-windows.exe"
     client.parent.mkdir(parents=True)
     client.write_bytes(b"fixture")
+    client.with_name("vachakos-app.exe").write_bytes(b"app fixture")
     env = dict(os.environ, CARGO_OUTCOME=outcome)
     if original is None:
         env.pop("RUSTFLAGS", None)
