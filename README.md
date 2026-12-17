@@ -10,6 +10,8 @@
   <a href="https://github.com/autogradeX/vachakos/actions/workflows/ci.yml"><img src="https://github.com/autogradeX/vachakos/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-black?logo=apple" alt="macOS 14 or later">
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 and 11">
+  <img src="https://img.shields.io/badge/Linux-preview-FCC624?logo=linux&logoColor=black" alt="Linux, in preview">
 </p>
 
 <p align="center"><b>The #1 open-source alternative to OpenAI Skydive. Talk, it clicks.</b></p>
@@ -18,17 +20,27 @@
   <img src="assets/vachakos-hook-talk-small.gif" alt="VachakOS in motion: you say what you want, and the VachakOS companion flies to the right spot on screen and does it." width="420">
 </p>
 
-VachakOS is a voice and screen agent for macOS that works with any model: OpenAI, Anthropic, Google Gemini, OpenRouter or a model running on your own machine. It streams your screen and your voice, starts acting while you are still talking, and hands quick judgments to a fast decision model so the big model only plans.
+VachakOS is a voice and screen agent for macOS, Windows and Linux that works with any model: OpenAI, Anthropic, Google Gemini, OpenRouter or a model running on your own machine. It streams your screen and your voice, starts acting while you are still talking, and hands quick judgments to a fast decision model so the big model only plans.
 
 ## Install
 
-macOS 14 or later, and Windows 10 (version 2004) or later with the tray app described under [Windows](#windows). Linux is in preview (an AppImage).
+| | Needs | What you get |
+|---|---|---|
+| **macOS** | macOS 14 or later | The menu-bar app |
+| **Windows** | Windows 10 (version 2004) or later, 64-bit | The tray app: see [Windows](#windows) |
+| **Linux** | x86_64, X11 or Wayland | A command-line client, in preview |
 
 <p>
   <a href="https://github.com/autogradeX/vachakos/releases/latest/download/VachakOS-macOS.dmg"><img src="https://img.shields.io/badge/Download-VachakOS%20for%20macOS-black?style=for-the-badge&logo=apple" alt="Download VachakOS for macOS (DMG)"></a>
+  <a href="https://github.com/autogradeX/vachakos/releases/latest/download/VachakOS-windows-x64.msi"><img src="https://img.shields.io/badge/Download-VachakOS%20for%20Windows-0078D4?style=for-the-badge" alt="Download VachakOS for Windows (MSI)"></a>
+  <a href="https://github.com/autogradeX/vachakos/releases/latest/download/VachakOS-linux-x86_64.AppImage"><img src="https://img.shields.io/badge/Download-VachakOS%20for%20Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download VachakOS for Linux (AppImage)"></a>
 </p>
 
-One line in Terminal (checks the SHA-256 before it installs anything, no sudo):
+**Windows:** run the MSI, then start VachakOS from the Start menu. The installer is not signed yet, so SmartScreen warns once: choose **More info**, then **Run anyway**.
+
+**Linux:** `chmod +x VachakOS-linux-x86_64.AppImage`, then run it with `--help`.
+
+**macOS:** the DMG, or one line in Terminal (checks the SHA-256 before it installs anything, no sudo):
 
 ```bash
 curl -fsSL https://autogradex.github.io/vachakos/install.sh | sh
