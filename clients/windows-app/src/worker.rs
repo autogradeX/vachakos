@@ -121,7 +121,13 @@ pub struct Worker<P: Platform> {
     plan: Plan,
     brain: Option<Brain>,
     pub idle_close: Duration,
+    /// The dry-run hint was shown once already.
+    hinted: bool,
 }
+
+/// Shown once after the first dry run, so "nothing happened" has a reason.
+pub const DRY_RUN_HINT: &str = "That was a dry run: nothing was clicked. To let VachakOS act, pick a real model \
+     in Settings, then choose Mode > Drive from this icon's menu.";
 
 impl<P: Platform> Worker<P> {
     pub fn new(platform: P, rx: Receiver<Request>, emit: Rc<dyn Fn(Update)>, plan: Plan) -> Self {
@@ -132,16 +138,21 @@ impl<P: Platform> Worker<P> {
             plan,
             brain: None,
             idle_close: IDLE_CLOSE,
+            hinted: false,
         }
     }
 
     /// Serve requests until `Quit` or the window thread goes away.
     pub fn run(&mut self) {
         (self.emit)(Update::Status(status::READY.into()));
+        self.warm();
         while let Ok(request) = self.rx.recv() {
             match request {
                 Request::Quit => break,
-                Request::Apply(plan) => self.apply(*plan),
+                Request::Apply(plan) => {
+                    self.apply(*plan);
+                    self.warm();
+                }
                 Request::Ask(_) | Request::TalkStart => {
                     (self.emit)(Update::Status(status::STARTING.into()));
                     let end = self.session(request);
@@ -160,6 +171,14 @@ impl<P: Platform> Worker<P> {
             }
         }
         self.brain = None; // closes the brain's stdin: it exits with the app
+    }
+
+    /// Start the brain ahead of the first request, so the user never waits
+    /// for it. Quiet: a brain that cannot start is explained when asked.
+    fn warm(&mut self) {
+        if self.plan.brain.is_ok() {
+            let _ = self.ensure_brain();
+        }
     }
 
     fn apply(&mut self, plan: Plan) {
@@ -329,6 +348,10 @@ impl<P: Platform> Worker<P> {
                 Some(BrainEvent::TaskUpdated(t)) if matches!(t.state.as_str(), "done" | "stopped") => {
                     active = false;
                     idle_since = Instant::now();
+                    if plan.mode == Mode::DryRun && t.state == "done" && !self.hinted {
+                        self.hinted = true;
+                        (self.emit)(Update::Notice(DRY_RUN_HINT.into()));
+                    }
                 }
                 Some(BrainEvent::Error(e)) => (self.emit)(Update::Notice(e.message)),
                 _ => {}
@@ -780,8 +803,12 @@ mod tests {
         let u = updates.borrow();
         assert!(u.contains(&Update::Sharing(true)), "{u:?}\n{log}");
         assert!(
-            !u.iter().any(|x| matches!(x, Update::Notice(_))),
+            !u.iter().any(|x| matches!(x, Update::Notice(n) if n != DRY_RUN_HINT)),
             "no error on the way: {u:?}\n{log}"
+        );
+        assert!(
+            u.contains(&Update::Notice(DRY_RUN_HINT.into())),
+            "a dry run says that nothing was clicked: {u:?}"
         );
         assert!(log.contains("brain listening"), "{log}");
         // The brain exits with the worker: nothing listens there any more.
