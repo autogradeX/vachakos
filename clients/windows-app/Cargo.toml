@@ -19,7 +19,7 @@ serde_json.workspace = true
 
 # Same pinned projection as ../windows; only the features the app adds.
 [target.'cfg(windows)'.dependencies.windows]
-version = "=0.62.2"
+version = "=0.101.0"
 features = [
     "Win32_Foundation",
     "Win32_Graphics_Gdi",
